@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>تاجر المدينة — لعبة إدارة 3D</title>
+<style>
+:root{--bg:#0b0d16;--panel:#151a2a;--panel2:#1c2337;--line:#2b3450;--txt:#f4f6ff;--muted:#9da8c3;--purple:#9b7cff;--cyan:#5eead4;--gold:#f7c96b;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28204d 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);color:var(--txt);background:#252d45;border-radius:12px;padding:10px 13px;transition:.15s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.app{max-width:1280px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#5b21b6);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 28px #8b5cf644}.brand h1{font-size:20px;margin:0}.brand small{color:var(--muted)}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat,.panel{background:linear-gradient(145deg,#191f32ee,#111625ee);border:1px solid var(--line);border-radius:17px;padding:13px;box-shadow:0 12px 35px #0002}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(18px,3vw,25px);margin-top:4px;font-variant-numeric:tabular-nums}.positive{color:var(--cyan)}.negative{color:var(--red)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px}.scene{padding:0;overflow:hidden;position:relative;min-height:390px;background:linear-gradient(#111b32,#17243b 65%,#101827)}.scene-head{position:absolute;z-index:2;top:13px;right:15px;left:15px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.pill{background:#0b1020c9;border:1px solid #ffffff22;padding:7px 10px;border-radius:30px;font-size:12px;backdrop-filter:blur(8px)}canvas{display:block;width:100%;height:390px}.scene-bottom{position:absolute;bottom:12px;right:13px;left:13px;display:flex;justify-content:space-between;gap:8px;align-items:end;pointer-events:none}.scene-bottom button{pointer-events:auto;background:#171d30dd}.side{display:grid;gap:12px;align-content:start}.panel h2{font-size:15px;margin:0 0 11px}.muted{color:var(--muted)}.rowline{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff0d;font-size:13px}.rowline:last-child{border:0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:0}.green{background:#0d5149;border-color:#167c70}.gold{background:#57411c;border-color:#806128}.danger{background:#542535;border-color:#8c3c54}.wide{grid-column:1/-1}.meter{height:8px;border-radius:20px;background:#293149;overflow:hidden;margin-top:6px}.meter span{height:100%;display:block;background:linear-gradient(90deg,#8b5cf6,#5eead4);border-radius:20px}.product{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff0d}.product:last-child{border:0}.product b{font-size:13px}.product small{display:block;color:var(--muted);font-size:11px}.product button{padding:7px 10px;font-size:12px}.log{max-height:135px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.8}.log div{border-bottom:1px solid #ffffff0a;padding:3px 0}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:13px 2px}.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;background:#202943;border:1px solid #66739b;padding:11px 16px;border-radius:12px;z-index:9;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.modalback{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:15px;z-index:10}.modalback.show{display:grid}.modal{max-width:420px;width:100%;background:#171e31;border:1px solid var(--line);border-radius:18px;padding:18px}.modal h2{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.7}.modal-actions{display:flex;gap:8px;justify-content:end;margin-top:14px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.scene{min-height:330px}canvas{height:330px}.scene-main{grid-column:1/-1}}
+@media(max-width:520px){.app{padding:10px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px}.side{grid-template-columns:1fr}.scene{min-height:300px}canvas{height:300px}.brand h1{font-size:17px}.top-actions button{padding:8px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">🏙️</div><div><h1>تاجر المدينة</h1><small>ابنِ تجارتك… وخلّ الأرقام تتكلم</small></div></div><div class="top-actions"><button id="pauseBtn">⏸ إيقاف</button><button id="saveBtn">💾 حفظ</button><button id="resetBtn">↻ بداية جديدة</button></div></header>
+<section class="stats">
+ <div class="stat"><label>💰 رأس المال</label><strong id="cash">1,000 ر.س</strong></div>
+ <div class="stat"><label>📈 صافي الربح اليومي</label><strong id="profit">0 ر.س</strong></div>
+ <div class="stat"><label>📦 المخزون</label><strong id="stock">40 وحدة</strong></div>
+ <div class="stat"><label>⭐ سمعة المتجر</label><strong id="rep">50 / 100</strong></div>
+</section>
+<div class="layout">
+ <section class="panel scene scene-main">
+  <div class="scene-head"><span class="pill" id="day">اليوم 1</span><span class="pill" id="weather">☀️ طلب مستقر</span></div>
+  <canvas id="city" width="900" height="520"></canvas>
+  <div class="scene-bottom"><span class="pill" id="level">المستوى 1 · متجر صغير</span><button id="collectBtn">🛎️ افتح المتجر الآن</button></div>
+ </section>
+ <aside class="side">
+  <section class="panel"><h2>📊 لوحة السوق</h2><div class="rowline"><span>الطلب الحالي</span><b id="demand">متوسط</b></div><div class="rowline"><span>سعر السوق</span><b id="market">25 ر.س</b></div><div class="rowline"><span>تكلفة التشغيل اليومية</span><b id="cost">35 ر.س</b></div><div class="rowline"><span>تقييم العملاء</span><b id="rating">⭐ 3.0</b></div><div class="rowline"><span>مؤشر السوق</span><b id="marketMood">هادئ</b></div></section>
+  <section class="panel"><h2>🧰 إدارة المتجر</h2><div class="actions"><button class="primary" id="upgrade">⬆️ تطوير المتجر <small>(450)</small></button><button class="green" id="ads">📣 حملة تسويق <small>(120)</small></button><button class="gold" id="buyStock">📦 شراء 20 وحدة <small>(160)</small></button><button id="hire">🧑‍💼 توظيف موظف <small>(300)</small></button><button class="wide" id="priceBtn">🏷️ تعديل سعر البيع</button></div><p class="muted" style="font-size:11px;margin:10px 0 0">كل قرار له أثر: التسويق يزيد الطلب، والموظفون يرفعون الطاقة التشغيلية لكن يزيدون المصروفات.</p></section>
+  <section class="panel"><h2>🛒 منتجاتك</h2><div id="products"></div></section>
+  <section class="panel"><h2>🧠 المستشار المالي</h2><div id="advice" class="muted" style="font-size:13px;line-height:1.7">راقب التدفق النقدي ولا تصرف كل رأس المال على التطوير.</div><div class="rowline"><span>الربح التراكمي</span><b id="total">0 ر.س</b></div><div class="rowline"><span>عدد الموظفين</span><b id="staff">0</b></div></section>
+  <section class="panel"><h2>📜 سجل الأحداث</h2><div class="log" id="log"></div></section>
+ </aside>
+</div>
+<div class="footer"><span>محاكاة اقتصادية تعليمية — لا تستخدم أموالًا حقيقية.</span><span>تُحفظ اللعبة محليًا على هذا الجهاز عند الضغط على حفظ.</span></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modalback" id="modal"><div class="modal"><h2 id="modalTitle">تعديل السعر</h2><p id="modalText">اختر السعر المناسب.</p><div id="modalContent"></div><div class="modal-actions"><button id="cancelModal">إلغاء</button><button class="primary" id="confirmModal">تأكيد</button></div></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let s={cash:1000,stock:40,rep:50,day:1,price:25,level:1,staff:0,total:0,paused:false,open:false,adsBoost:0,lastProfit:0,log:[]};
+let modalAction=null,toastTimer;
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' ر.س';
+function note(t){s.log.unshift('اليوم '+s.day+' — '+t);s.log=s.log.slice(0,18);$('log').innerHTML=s.log.map(x=>'<div>• '+x+'</div>').join('')}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function demand(){return Math.max(5,Math.round(12+s.rep*.32+s.level*5+s.adsBoost+(Math.random()*10-5)))}
+function expenses(){return 35+(s.level-1)*24+s.staff*28}
+function unitCost(){return 8+Math.max(0,s.level-1)*1.5}
+function render(){
+$('cash').textContent=fmt(s.cash);$('profit').textContent=(s.lastProfit>=0?'+':'')+fmt(s.lastProfit);$('profit').className=s.lastProfit>=0?'positive':'negative';
+$('stock').textContent=s.stock+' وحدة';$('rep').textContent=s.rep+' / 100';$('day').textContent='اليوم '+s.day;
+$('level').textContent='المستوى '+s.level+' · '+(['','متجر صغير','متجر معروف','فرع تجاري','علامة محلية','إمبراطورية تجارية'][Math.min(s.level,5)]||'شركة كبرى');
+$('demand').textContent=s.rep>75?'مرتفع جدًا':s.rep>48?'متوسط':'منخفض';$('market').textContent=fmt(s.price);$('cost').textContent=fmt(expenses());$('rating').textContent='⭐ '+(2+s.rep/50).toFixed(1);
+$('marketMood').textContent=s.adsBoost>0?'نشط':s.rep>70?'مزدهر':'هادئ';$('total').textContent=fmt(s.total);$('staff').textContent=s.staff;
+$('upgrade').innerHTML='⬆️ تطوير المتجر <small>('+fmt(450+(s.level-1)*380)+')</small>';$('hire').innerHTML='🧑‍💼 توظيف موظف <small>('+fmt(300+s.staff*180)+')</small>';
+$('buyStock').innerHTML='📦 شراء 20 وحدة <small>('+fmt(160+Math.max(0,s.level-1)*30)+')</small>';
+$('products').innerHTML=[['🎧','سماعات اقتصادية','تكلفة الوحدة '+fmt(unitCost())],['⌨️','إكسسوارات مكتبية','منتج متنوع'],['🖱️','ملحقات تقنية','يتأثر بالطلب']].map((p,i)=>`<div class="product"><div><b>${p[0]} ${p[1]}</b><small>${p[2]}</small></div><span class="muted">${i===0?'الأكثر مبيعًا':i===1?'طلب ثابت':'طلب متغير'}</span></div>`).join('');
+let a=s.cash<expenses()*3?'⚠️ السيولة منخفضة. أوقف التوسّع مؤقتًا وركّز على المبيعات.':s.stock<demand()?'📦 مخزونك قد ينفد؛ اشترِ كمية قبل يوم البيع القادم.':s.price>34?'🏷️ سعرك مرتفع وقد يقلل الطلب. جرّب سعرًا أقرب للسوق.':s.rep<40?'⭐ حسّن السمعة عبر سعر عادل ومخزون متوفر.':'✅ وضعك جيد. وازن بين المخزون والتسويق والتطوير، واحتفظ باحتياطي نقدي.';
+$('advice').textContent=a;
+$('pauseBtn').textContent=s.paused?'▶️ متابعة':'⏸ إيقاف';
+}
+function dayTick(){
+if(s.paused)return;
+s.day++;let wanted=demand(),capacity=22+s.level*12+s.staff*18,units=Math.min(s.stock,wanted,capacity);
+let revenue=units*s.price,goods=units*unitCost(),op=expenses(),profit=revenue-goods-op;
+s.stock-=units;s.cash+=profit;s.total+=profit;s.lastProfit=profit;
+if(units<wanted){s.rep=Math.max(0,s.rep-2);note('نفد جزء من المخزون وخسرت بعض الطلبات.')}
+else if(units>0){s.rep=Math.min(100,s.rep+(s.price<=30?1:0));}
+if(profit<0)note('خسارة تشغيلية '+fmt(-profit)+'. راجع السعر والتكاليف.');
+else note('بعت '+units+' وحدة وحققت '+fmt(profit)+' صافي ربح.');
+s.adsBoost=Math.max(0,s.adsBoost-3);
+if(s.cash<0){s.rep=Math.max(0,s.rep-3);note('دخلت في عجز نقدي! خفّض المصروفات وارفع المبيعات.')}
+render();draw();
+}
+function spend(n,what){if(s.cash<n){toast('رصيدك ما يكفي لهذه العملية.');return false}s.cash-=n;note('دفعت '+fmt(n)+' مقابل '+what+'.');return true}
+$('collectBtn').onclick=()=>{if(s.open){toast('متجرك مفتوح بالفعل!');return}s.open=true;dayTick();s.open=false;toast('انتهى يوم البيع!');};
+$('upgrade').onclick=()=>{let c=450+(s.level-1)*380;if(!spend(c,'تطوير المتجر'))return;s.level++;s.rep=Math.min(100,s.rep+3);note('تم تطوير المتجر إلى المستوى '+s.level+'.');render();draw();};
+$('ads').onclick=()=>{if(!spend(120,'حملة تسويق'))return;s.adsBoost+=22;s.rep=Math.min(100,s.rep+2);note('حملة التسويق رفعت الطلب المتوقع.');render();};
+$('buyStock').onclick=()=>{let c=160+Math.max(0,s.level-1)*30;if(!spend(c,'شراء المخزون'))return;s.stock+=20;note('وصلت 20 وحدة جديدة إلى المستودع.');render();};
+$('hire').onclick=()=>{let c=300+s.staff*180;if(!spend(c,'توظيف موظف'))return;s.staff++;note('انضم موظف جديد؛ زادت طاقتك التشغيلية ومصاريفك.');render();};
+function showModal(title,desc,content,action){$('modalTitle').textContent=title;$('modalText').textContent=desc;$('modalContent').innerHTML=content;modalAction=action;$('modal').classList.add('show')}
+$('priceBtn').onclick=()=>showModal('تعديل سعر البيع','السعر الأعلى يزيد ربح الوحدة لكنه قد يقلل الطلب.',`<input id="priceInput" type="range" min="10" max="60" value="${s.price}" style="width:100%"><div style="text-align:center;font-size:22px;margin-top:8px" id="priceValue">${s.price} ر.س</div>`,()=>{s.price=+$('priceInput').value;note('عدّلت سعر البيع إلى '+fmt(s.price)+'.');render()});
+$('modalContent').addEventListener('input',e=>{if(e.target.id==='priceInput')$('priceValue').textContent=e.target.value+' ر.س'});
+$('cancelModal').onclick=()=>$('modal').classList.remove('show');
+$('confirmModal').onclick=()=>{if(modalAction)modalAction();$('modal').classList.remove('show');draw()};
+$('pauseBtn').onclick=()=>{s.paused=!s.paused;render()};
+$('saveBtn').onclick=()=>{localStorage.setItem('tajerCitySave',JSON.stringify(s));toast('تم حفظ تقدمك على هذا الجهاز.');};
+$('resetBtn').onclick=()=>showModal('بدء لعبة جديدة؟','سيتم حذف تقدمك الحالي من هذه اللعبة.', '<span class="muted">هل أنت متأكد؟</span>',()=>{localStorage.removeItem('tajerCitySave');s={cash:1000,stock:40,rep:50,day:1,price:25,level:1,staff:0,total:0,paused:false,open:false,adsBoost:0,lastProfit:0,log:[]};note('بدأت رحلتك التجارية!');render();});
+try{let old=JSON.parse(localStorage.getItem('tajerCitySave'));if(old&&typeof old.cash==='number')s={...s,...old}}catch(e){}
+if(!s.log.length)note('بدأت مشروعك برأس مال 1,000 ريال.');render();
+setInterval(()=>{if(!s.paused){dayTick()}},18000);
+// Isometric mini-city illustration
+const c=$('city'),ctx=c.getContext('2d');
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function box3(x,y,w,h,d,col1,col2,col3){poly([[x,y],[x+w,y-h/2],[x+w+d,y],[x+d,y+h/2]],col1);poly([[x,y],[x+d,y+h/2],[x+d,y+h/2+ h],[x,y+h]],col2);poly([[x+d,y+h/2],[x+w+d,y],[x+w+d,y+h],[x+d,y+h/2+h]],col3)}
+function draw(){
+let W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17233c');g.addColorStop(1,'#263b4b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<45;i++){let x=(i*137)%W,y=(i*71)%170;ctx.fillStyle='#ffffff';ctx.globalAlpha=.15+(i%4)*.08;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+poly([[0,330],[450,205],[900,330],[450,520]],'#344b56');
+for(let i=0;i<7;i++){let x=i*150-30;poly([[x,390],[x+450,265],[x+480,280],[x+30,405]],'#405b64')}
+box3(70,240,135,90,75,'#596b89','#283c59','#3c5274');box3(650,230,120,120,70,'#4b6382','#263e5c','#344e70');box3(520,145,80,75,55,'#526681','#293d5a','#3a5272');
+for(let i=0;i<4;i++){let x=90+i*31;ctx.fillStyle='#a5d8ed';ctx.fillRect(x,190,13,20);ctx.fillRect(x,220,13,20)}
+// shop building
+box3(315,260,225,125,80,'#9a78d8','#513a83','#7252ac');
+poly([[315,260],[427,205],[652,260],[540,315]],'#c1a4ff');
+ctx.fillStyle='#241b40';ctx.fillRect(365,285,120,72);ctx.fillStyle='#8ce6df';ctx.fillRect(375,295,100,48);ctx.fillStyle='#1b2d43';ctx.fillRect(418,295,13,62);
+ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('متجرك',430,250);
+ctx.fillStyle='#f6d58b';ctx.fillRect(300,365,270,9);
+for(let i=0;i<6;i++){let x=80+i*130;ctx.fillStyle='#1b3034';ctx.fillRect(x,355,8,28);ctx.fillStyle='#4c9a77';ctx.beginPath();ctx.arc(x+4,345,19,0,Math.PI*2);ctx.fill()}
+for(let i=0;i<3;i++){let x=600+i*75;ctx.fillStyle='#e6c078';ctx.fillRect(x,380,35,15);ctx.fillStyle='#fff';ctx.fillRect(x+5,384,8,7);ctx.fillRect(x+20,384,8,7)}
+ctx.fillStyle='#d9e2ff';ctx.font='14px system-ui';ctx.textAlign='left';ctx.fillText('CITY BUSINESS DISTRICT',20,490);
+ctx.fillStyle='#ffffffaa';ctx.font='12px system-ui';ctx.fillText('LEVEL '+s.level+'  •  DAY '+s.day,20,508);
+}
+draw();
+})();
+</script>
+</body></html>
